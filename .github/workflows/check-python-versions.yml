@@ -20,7 +20,7 @@ jobs:
         id: check
         run: |
           # Define LTS and latest stable Python versions
-          LATEST_VERSIONS=("3.10" "3.11" "3.12" "3.13")
+          LATEST_VERSIONS=("3.11" "3.12" "3.13")
           
           echo "Latest Python versions: ${LATEST_VERSIONS[*]}"
           
