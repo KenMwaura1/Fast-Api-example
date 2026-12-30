@@ -53,7 +53,7 @@ The fastest way to get started is using Docker Compose:
 2. **Start the application**
 
    ```bash
-   docker-compose up -d --build
+   docker compose up -d --build
    ```
 
 3. **Access the Application**
