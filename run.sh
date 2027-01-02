@@ -10,7 +10,7 @@ PORT=${PORT:-8000}
   # shellcheck disable=SC2039
   export PYTHONPATH=$PYTHONPATH:$(pwd)/src
   if [ -d "venv" ]; then
-      source venv/bin/activate
+      . "$(pwd)/venv/bin/activate"
   fi
 
   # Run app with auto-reload for development

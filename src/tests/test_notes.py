@@ -2,14 +2,16 @@
 Comprehensive tests for the Notes API endpoints
 """
 
+from datetime import UTC, datetime
+
 import pytest
-from datetime import datetime
+
 from app.api import crud
 
 
 def get_iso_date():
     """Generate current ISO format date"""
-    return datetime.now().isoformat()
+    return datetime.now(UTC).isoformat().replace("+00:00", "Z")
 
 
 class TestCreateNote:
@@ -323,7 +325,7 @@ class TestUpdateNote:
         async def mock_get(session, id):
             return test_response if id == 1 else None
 
-        async def mock_put(session, id, payload):
+        async def mock_put(session, id, owner_id, payload):
             return 1
 
         monkeypatch.setattr(crud, "get", mock_get)
@@ -405,7 +407,7 @@ class TestDeleteNote:
         async def mock_get(session, id):
             return test_data if id == 1 else None
 
-        async def mock_delete_note(session, id):
+        async def mock_delete_note(session, id, owner_id):
             return 1
 
         monkeypatch.setattr(crud, "get", mock_get)
@@ -441,7 +443,7 @@ class TestDeleteNote:
         async def mock_get(session, id):
             return None
 
-        async def mock_delete_note(session, id):
+        async def mock_delete_note(session, id, owner_id):
             return 0
 
         monkeypatch.setattr(crud, "get", mock_get)

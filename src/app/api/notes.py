@@ -1,10 +1,10 @@
-from app.api import crud
-from app.api.models import NoteDB, NoteSchema, ErrorResponse, UserDB
-from app.api.dependencies import get_current_active_user
-from app.db import get_db
+from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from sqlalchemy.ext.asyncio import AsyncSession
-from fastapi import APIRouter, HTTPException, Path, Query, Depends
-from typing import List, Optional
+
+from app.api import crud
+from app.api.dependencies import get_current_active_user
+from app.api.models import ErrorResponse, NoteDB, NoteSchema, UserDB
+from app.db import get_db
 
 router = APIRouter()
 
@@ -25,21 +25,23 @@ async def create_note(
         note_id = await crud.post(session, payload, owner_id=current_user.id)
         response = await crud.get(session, note_id)
         return response
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Failed to create note: {str(e)}")
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail="Failed to create note") from exc
 
 
-@router.get("/", response_model=List[NoteDB], responses={400: {"model": ErrorResponse}})
+@router.get("/", response_model=list[NoteDB], responses={400: {"model": ErrorResponse}})
 async def read_notes(
     skip: int = Query(0, ge=0, description="Number of items to skip"),
     limit: int = Query(
         10, ge=1, le=100, description="Maximum number of items to return"
     ),
-    search: Optional[str] = Query(
+    search: str | None = Query(
         None, max_length=100, description="Search term for title/description"
     ),
-    completed: Optional[bool] = Query(None, description="Filter by completion status"),
-    tag: Optional[str] = Query(None, description="Filter by tag"),
+    completed: bool | None = Query(None, description="Filter by completion status"),
+    tag: str | None = Query(None, description="Filter by tag"),
     session: AsyncSession = Depends(get_db),
     current_user: UserDB = Depends(get_current_active_user),
 ):
@@ -62,10 +64,8 @@ async def read_notes(
             completed=completed,
             tag=tag,
         )
-    except Exception as e:
-        raise HTTPException(
-            status_code=400, detail=f"Failed to retrieve notes: {str(e)}"
-        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail="Failed to retrieve notes") from exc
 
 
 @router.get(
@@ -86,10 +86,8 @@ async def read_note(
         return note
     except HTTPException:
         raise
-    except Exception as e:
-        raise HTTPException(
-            status_code=400, detail=f"Failed to retrieve note: {str(e)}"
-        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail="Failed to retrieve note") from exc
 
 
 @router.put(
@@ -98,8 +96,8 @@ async def read_note(
     responses={404: {"model": ErrorResponse}, 422: {"description": "Invalid note ID"}},
 )
 async def update_note(
+    payload: NoteSchema,
     id: int = Path(..., gt=0, description="Note ID"),
-    payload: NoteSchema = None,
     session: AsyncSession = Depends(get_db),
     current_user: UserDB = Depends(get_current_active_user),
 ):
@@ -108,13 +106,13 @@ async def update_note(
         note = await crud.get(session, id)
         if not note or note["owner_id"] != current_user.id:
             raise HTTPException(status_code=404, detail=f"Note with id {id} not found")
-        await crud.put(session, id, payload)
+        await crud.put(session, id, owner_id=current_user.id, payload=payload)
         response = await crud.get(session, id)
         return response
     except HTTPException:
         raise
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Failed to update note: {str(e)}")
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail="Failed to update note") from exc
 
 
 @router.delete(
@@ -132,9 +130,9 @@ async def delete_note(
         note = await crud.get(session, id)
         if not note or note["owner_id"] != current_user.id:
             raise HTTPException(status_code=404, detail=f"Note with id {id} not found")
-        await crud.delete_note(session, id)
+        await crud.delete_note(session, id, owner_id=current_user.id)
         return note
     except HTTPException:
         raise
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Failed to delete note: {str(e)}")
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail="Failed to delete note") from exc

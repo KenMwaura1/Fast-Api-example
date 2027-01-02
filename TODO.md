@@ -18,4 +18,4 @@
 ## 4. Frontend (Vue.js) Enhancements
 - [x] **Complete CRUD UI:** Add forms and buttons to create, update, and delete notes from the Vue application.
 - [x] **Environment Configuration:** Update `Api.js` to use Vite environment variables (`import.meta.env.VITE_API_URL`) instead of hardcoding `http://localhost:8002`.
-- [x] **State Management & UI Polish:** Introduce a state manager (like Pinia) and a UI library (like Tailwind CSS) to improve the frontend's architecture and look.
+- [x] **State Management:** Introduce Pinia stores for authentication and notes.

@@ -1,10 +1,11 @@
+from typing import Any
+
+import sqlalchemy as sa
+from sqlalchemy import and_, insert, or_, select, update
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.api.models import NoteSchema, UserCreate
 from app.db import notes, users
-from sqlalchemy import select, insert, update, or_, and_
-import sqlalchemy as sa
-from sqlalchemy.ext.asyncio import AsyncSession
-from typing import Optional, List, Dict, Any
-
 
 # --- User CRUD ---
 
@@ -30,7 +31,7 @@ async def create_user(
 
 async def get_user_by_username(
     session: AsyncSession, username: str
-) -> Optional[Dict[str, Any]]:
+) -> dict[str, Any] | None:
     """Retrieve a user by username"""
     query = select(users).where(users.c.username == username)
     result = await session.execute(query)
@@ -38,9 +39,7 @@ async def get_user_by_username(
     return dict(row) if row else None
 
 
-async def get_user_by_email(
-    session: AsyncSession, email: str
-) -> Optional[Dict[str, Any]]:
+async def get_user_by_email(session: AsyncSession, email: str) -> dict[str, Any] | None:
     """Retrieve a user by email"""
     query = select(users).where(users.c.email == email)
     result = await session.execute(query)
@@ -70,7 +69,7 @@ async def post(session: AsyncSession, payload: NoteSchema, owner_id: int) -> int
     return result.scalar()
 
 
-async def get(session: AsyncSession, id: int) -> Optional[Dict[str, Any]]:
+async def get(session: AsyncSession, id: int) -> dict[str, Any] | None:
     """Retrieve a single note by ID"""
     query = select(notes).where(and_(notes.c.id == id, notes.c.is_deleted.is_(False)))
     result = await session.execute(query)
@@ -83,10 +82,10 @@ async def get_notes(
     owner_id: int,
     skip: int = 0,
     limit: int = 10,
-    search: Optional[str] = None,
-    completed: Optional[bool] = None,
-    tag: Optional[str] = None,
-) -> List[Dict[str, Any]]:
+    search: str | None = None,
+    completed: bool | None = None,
+    tag: str | None = None,
+) -> list[dict[str, Any]]:
     """Retrieve notes for a specific owner with optional filtering and pagination"""
     # Enforce maximum limit to prevent abuse
     limit = min(limit, 100)
@@ -126,11 +125,22 @@ async def get_notes(
     return [dict(row) for row in result.mappings().all()]
 
 
-async def put(session: AsyncSession, id: int, payload: NoteSchema) -> Optional[int]:
+async def put(
+    session: AsyncSession,
+    id: int,
+    owner_id: int,
+    payload: NoteSchema,
+) -> int | None:
     """Update a note and return its ID if successful"""
     query = (
         update(notes)
-        .where(and_(notes.c.id == id, notes.c.is_deleted.is_(False)))
+        .where(
+            and_(
+                notes.c.id == id,
+                notes.c.owner_id == owner_id,
+                notes.c.is_deleted.is_(False),
+            )
+        )
         .values(
             title=payload.title,
             description=payload.description,
@@ -144,9 +154,19 @@ async def put(session: AsyncSession, id: int, payload: NoteSchema) -> Optional[i
     return result.scalar()
 
 
-async def delete_note(session: AsyncSession, id: int) -> int:
+async def delete_note(session: AsyncSession, id: int, owner_id: int) -> int:
     """Soft delete a note and return the number of rows affected"""
-    query = update(notes).where(and_(notes.c.id == id, notes.c.is_deleted.is_(False))).values(is_deleted=True)
+    query = (
+        update(notes)
+        .where(
+            and_(
+                notes.c.id == id,
+                notes.c.owner_id == owner_id,
+                notes.c.is_deleted.is_(False),
+            )
+        )
+        .values(is_deleted=True)
+    )
     result = await session.execute(query)
     await session.commit()
     return result.rowcount

@@ -1,11 +1,12 @@
+from contextlib import asynccontextmanager
+from datetime import UTC, datetime
+from unittest.mock import AsyncMock
+
 import pytest
 from starlette.testclient import TestClient
-from unittest.mock import AsyncMock
-from contextlib import asynccontextmanager
 
-from app.main import app
 from app.api.models import UserDB
-from datetime import datetime
+from app.main import app
 
 
 @asynccontextmanager
@@ -29,7 +30,7 @@ def test_user():
         username="testuser",
         email="test@example.com",
         is_active=True,
-        created_date=datetime.now(),
+        created_date=datetime.now(UTC),
     )
 
 

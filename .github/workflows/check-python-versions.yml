@@ -20,7 +20,7 @@ jobs:
         id: check
         run: |
           # Define LTS and latest stable Python versions
-          LATEST_VERSIONS=("3.10" "3.11" "3.12" "3.13")
+          LATEST_VERSIONS=("3.12" "3.13" "3.14")
           
           echo "Latest Python versions: ${LATEST_VERSIONS[*]}"
           
@@ -47,7 +47,7 @@ jobs:
           
           if [ "$NEEDS_UPDATE" = "true" ]; then
             echo "needs-update=true" >> $GITHUB_OUTPUT
-            echo "new-versions=[\"${LATEST_VERSIONS[0]}\", \"${LATEST_VERSIONS[1]}\", \"${LATEST_VERSIONS[2]}\", \"${LATEST_VERSIONS[3]}\"]" >> $GITHUB_OUTPUT
+            printf 'new-versions=%s\n' '["3.12","3.13","3.14"]' >> "$GITHUB_OUTPUT"
             echo "Update needed!"
           else
             echo "needs-update=false" >> $GITHUB_OUTPUT

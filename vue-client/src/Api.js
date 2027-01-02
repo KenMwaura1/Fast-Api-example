@@ -20,6 +20,18 @@ api.interceptors.request.use((config) => {
     return Promise.reject(error);
 });
 
+api.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        if (error.response?.status === 401) {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.reload();
+        }
+        return Promise.reject(error);
+    }
+);
+
 export default {
     // Auth endpoints
     login(username, password) {

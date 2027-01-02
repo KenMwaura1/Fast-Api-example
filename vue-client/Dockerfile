@@ -1,13 +1,13 @@
-FROM node:22-alpine
+FROM node:24-alpine
 
 WORKDIR /usr/src/app
 
-COPY package*.json ./
+COPY package.json yarn.lock ./
 
-RUN npm install
+RUN corepack enable && corepack yarn install --frozen-lockfile
 
 COPY . .
 
 EXPOSE 5173
 
-CMD ["npm", "run", "dev", "--", "--host"]
+CMD ["corepack", "yarn", "dev", "--host", "0.0.0.0"]

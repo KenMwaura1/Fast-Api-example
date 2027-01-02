@@ -14,8 +14,7 @@ python3 -m venv venv
 source venv/bin/activate  # On Windows: .\venv\Scripts\activate
 
 # Install dependencies
-cd src
-pip install -r requirements.txt
+pip install -r src/requirements.txt
 ```
 
 ## Running the Application
@@ -39,16 +38,16 @@ PORT=8001 ./run.sh
 
 ```bash
 # Start all services
-docker-compose up -d --build
+docker compose up -d --build
 
 # Stop services
-docker-compose down
+docker compose down
 
 # View logs
-docker-compose logs -f web
+docker compose logs -f web
 
 # Reset database
-docker-compose down -v && docker-compose up -d --build
+docker compose down -v && docker compose up -d --build
 ```
 
 ## Database
@@ -70,7 +69,7 @@ psql -U hello_fastapi -d fast_api_dev -c "SELECT 1"
 ### Using Docker Database
 
 ```bash
-docker-compose exec db psql -U hello_fastapi -d fast_api_dev
+docker compose exec db psql -U hello_fastapi -d hello_fastapi_dev
 ```
 
 ## Testing
@@ -169,19 +168,16 @@ print(response.json())
 
 ```bash
 # Lint code
-pylint src/app
+ruff check src
 
 # Check formatting
-black --check src/app
+ruff format --check src
 
 # Format code
-black src/app
+ruff format src
 
 # Sort imports
-isort src/app
-
-# Type checking
-mypy src/app
+ruff check src --fix
 ```
 
 ## Project Structure
@@ -267,7 +263,7 @@ ALLOWED_ORIGINS=http://localhost,http://localhost:5173
 
 ```bash
 # Check logs
-docker-compose logs web
+docker compose logs web
 
 # Test endpoint
 curl -v http://localhost:8000/notes/1
@@ -276,7 +272,7 @@ curl -v http://localhost:8000/notes/1
 pytest src/tests/test_notes.py::test_specific -v -s
 
 # Check database
-docker-compose exec db psql -U hello_fastapi -d fast_api_dev
+docker compose exec db psql -U hello_fastapi -d hello_fastapi_dev
 ```
 
 ### Deploy Changes
@@ -329,10 +325,10 @@ pytest src -v && ./run.sh
 pytest src --cov=src/app --cov-report=html && open htmlcov/index.html
 
 # Format and lint
-black src/app && isort src/app && pylint src/app
+ruff format src && ruff check src
 
 # Docker quick start
-docker-compose down -v && docker-compose up -d --build && sleep 5 && curl http://localhost:8002/docs
+docker compose down -v && docker compose up -d --build --wait --wait-timeout 120 && curl --fail http://localhost:8002/ping
 ```
 
 ## Troubleshooting Quick Links
@@ -352,4 +348,4 @@ docker-compose down -v && docker-compose up -d --build && sleep 5 && curl http:/
 
 ---
 
-**Last Updated:** January 2026
+**Last Updated:** January 2027
