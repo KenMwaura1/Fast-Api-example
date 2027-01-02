@@ -6,13 +6,13 @@ from logging.config import fileConfig
 # Add src to path so we can import our app
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
+from alembic import context
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
-from alembic import context
-from app.db import metadata
 from app.config import get_settings
+from app.db import metadata
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

@@ -59,6 +59,8 @@ ruff check .
 ruff format .
 ```
 
+The Ruff configuration ignores B008 because FastAPI dependency injection uses `Depends(...)` in function parameter defaults.
+
 ## Docker and CI
 
 Docker Compose starts PostgreSQL, the API, and the Vue development server. The API health check depends on database connectivity, and services restart unless stopped:

@@ -1,10 +1,11 @@
-from fastapi import FastAPI
-from starlette.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 
-from app.api import notes, ping, auth
-from app.db import engine
+from fastapi import FastAPI
+from starlette.middleware.cors import CORSMiddleware
+
+from app.api import auth, notes, ping
 from app.config import get_settings
+from app.db import engine
 
 
 @asynccontextmanager

@@ -5,15 +5,14 @@ Revises: 3fcc41254e35
 Create Date: 2027-01-02
 """
 
-from typing import Sequence, Union
+from collections.abc import Sequence
 
 from alembic import op
 
-
 revision: str = "bd23f6a8c3e1"
-down_revision: Union[str, Sequence[str], None] = "3fcc41254e35"
-branch_labels: Union[str, Sequence[str], None] = None
-depends_on: Union[str, Sequence[str], None] = None
+down_revision: str | Sequence[str] | None = "3fcc41254e35"
+branch_labels: str | Sequence[str] | None = None
+depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:

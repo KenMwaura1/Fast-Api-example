@@ -2,14 +2,16 @@
 Comprehensive tests for the Notes API endpoints
 """
 
+from datetime import datetime, timezone
+
 import pytest
-from datetime import datetime
+
 from app.api import crud
 
 
 def get_iso_date():
     """Generate current ISO format date"""
-    return datetime.now().isoformat()
+    return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
 class TestCreateNote:

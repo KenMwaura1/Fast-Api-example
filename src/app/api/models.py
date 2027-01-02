@@ -1,6 +1,7 @@
-from pydantic import BaseModel, Field, ConfigDict, EmailStr, StringConstraints
 from datetime import datetime
-from typing import Annotated, Optional, List
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
 
 
 class UserBase(BaseModel):
@@ -34,7 +35,7 @@ class Token(BaseModel):
 
 
 class TokenData(BaseModel):
-    username: Optional[str] = None
+    username: str | None = None
 
 
 class NoteBase(BaseModel):
@@ -49,7 +50,7 @@ class NoteBase(BaseModel):
         StringConstraints(strip_whitespace=True, min_length=3, max_length=1000),
     ] = Field(..., description="Note description")
     completed: bool = Field(default=False, description="Completion status")
-    tags: List[
+    tags: list[
         Annotated[
             str,
             StringConstraints(strip_whitespace=True, min_length=1, max_length=50),
@@ -63,8 +64,6 @@ class NoteBase(BaseModel):
 
 class NoteSchema(NoteBase):
     """Schema for creating/updating notes"""
-
-    pass
 
 
 class NoteDB(NoteBase):

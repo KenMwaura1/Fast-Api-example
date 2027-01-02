@@ -1,6 +1,7 @@
+from functools import lru_cache
+
 from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from functools import lru_cache
 
 
 class Settings(BaseSettings):
@@ -39,10 +40,12 @@ class Settings(BaseSettings):
             if len(self.secret_key) < 32:
                 raise ValueError("SECRET_KEY must be at least 32 characters")
             if "localhost" in self.allowed_origins:
-                raise ValueError("ALLOWED_ORIGINS cannot contain localhost in production")
+                raise ValueError(
+                    "ALLOWED_ORIGINS cannot contain localhost in production"
+                )
         return self
 
 
-@lru_cache()
+@lru_cache
 def get_settings() -> Settings:
     return Settings()

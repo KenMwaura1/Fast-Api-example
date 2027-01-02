@@ -5,8 +5,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api import crud
 from app.api.models import TokenData, UserDB
-from app.db import get_db
 from app.config import get_settings
+from app.db import get_db
 
 settings = get_settings()
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/token")

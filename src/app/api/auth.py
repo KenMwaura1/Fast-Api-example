@@ -1,13 +1,14 @@
-from fastapi import APIRouter, Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordRequestForm
-from sqlalchemy.ext.asyncio import AsyncSession
 from datetime import timedelta
 
-from app.api import crud, security
-from app.api.models import UserCreate, UserDB, Token, ErrorResponse
-from app.db import get_db
-from app.config import get_settings
+from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.api import crud, security
+from app.api.models import ErrorResponse, Token, UserCreate, UserDB
+from app.config import get_settings
+from app.db import get_db
 
 router = APIRouter()
 settings = get_settings()

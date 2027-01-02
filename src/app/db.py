@@ -1,16 +1,16 @@
 from sqlalchemy import (
-    Column,
-    Integer,
-    String,
-    Table,
-    MetaData,
-    Boolean,
-    DateTime,
     JSON,
+    Boolean,
+    Column,
+    DateTime,
     ForeignKey,
     Index,
+    Integer,
+    MetaData,
+    String,
+    Table,
 )
-from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.sql import func
 
 from app.config import get_settings
