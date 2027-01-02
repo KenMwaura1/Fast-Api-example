@@ -16,8 +16,7 @@ This guide covers setup, development workflow, and testing for the project.
    python3 -m venv venv
    source venv/bin/activate
    pip install -r src/requirements.txt
-
-   pip install pytest ruff
+   pip install -r src/dev-requirements.txt
    ```
 
 2. **Database Migrations**
@@ -47,6 +46,8 @@ Run tests using pytest:
 export PYTHONPATH=$PYTHONPATH:$(pwd)/src
 pytest src -v
 ```
+
+`src/dev-requirements.txt` includes the `httpx2` package required by the current Starlette `TestClient`.
 
 ## Linting & Formatting
 
