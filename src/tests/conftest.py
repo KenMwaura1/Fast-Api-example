@@ -1,5 +1,5 @@
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from unittest.mock import AsyncMock
 
 import pytest
@@ -30,7 +30,7 @@ def test_user():
         username="testuser",
         email="test@example.com",
         is_active=True,
-        created_date=datetime.now(timezone.utc),
+        created_date=datetime.now(UTC),
     )
 
 
