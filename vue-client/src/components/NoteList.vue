@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useNotesStore } from '../stores/notes';
 import { useAuthStore } from '../stores/auth';
 
@@ -9,6 +9,7 @@ const authStore = useAuthStore();
 const newNote = ref({ title: '', description: '', tags: '' });
 const search = ref('');
 const filterCompleted = ref(null);
+let searchTimer;
 
 const fetchNotes = () => {
   const params = {};
@@ -17,7 +18,13 @@ const fetchNotes = () => {
   notesStore.fetchNotes(params);
 };
 
+const handleSearchInput = () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(fetchNotes, 300);
+};
+
 onMounted(fetchNotes);
+onBeforeUnmount(() => clearTimeout(searchTimer));
 
 const handleAddNote = async () => {
   const tagsArray = newNote.value.tags.split(',').map(t => t.trim()).filter(t => t);
@@ -62,7 +69,7 @@ const deleteNote = (id) => {
     </section>
 
     <section class="filters">
-      <input v-model="search" @input="fetchNotes" placeholder="Search notes..." />
+      <input v-model="search" @input="handleSearchInput" placeholder="Search notes..." />
       <select v-model="filterCompleted" @change="fetchNotes">
         <option :value="null">All</option>
         <option :value="true">Completed</option>

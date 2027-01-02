@@ -4,12 +4,20 @@ from typing import Annotated, Optional, List
 
 
 class UserBase(BaseModel):
-    username: str = Field(..., min_length=3, max_length=50)
+    username: Annotated[
+        str,
+        StringConstraints(
+            strip_whitespace=True,
+            min_length=3,
+            max_length=50,
+            pattern=r"^[A-Za-z0-9_-]+$",
+        ),
+    ]
     email: EmailStr
 
 
 class UserCreate(UserBase):
-    password: str = Field(..., min_length=8)
+    password: str = Field(..., min_length=8, max_length=128)
 
 
 class UserDB(UserBase):
@@ -41,7 +49,16 @@ class NoteBase(BaseModel):
         StringConstraints(strip_whitespace=True, min_length=3, max_length=1000),
     ] = Field(..., description="Note description")
     completed: bool = Field(default=False, description="Completion status")
-    tags: List[str] = Field(default_factory=list, description="List of note tags")
+    tags: List[
+        Annotated[
+            str,
+            StringConstraints(strip_whitespace=True, min_length=1, max_length=50),
+        ]
+    ] = Field(
+        default_factory=list,
+        max_length=20,
+        description="List of note tags",
+    )
 
 
 class NoteSchema(NoteBase):

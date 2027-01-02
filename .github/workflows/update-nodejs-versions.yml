@@ -21,12 +21,11 @@ jobs:
       - name: Check current Node.js LTS versions
         id: check-versions
         run: |
-          # Get current LTS versions
           CURRENT_LTS=$(node -e "console.log(process.version)")
           echo "current-lts=$CURRENT_LTS" >> $GITHUB_OUTPUT
-          
-          # You could add logic here to compare with versions in your workflow
-          # and create a PR if they're outdated
+          if ! grep -q 'node-version: \[ "22", "24" \]' .github/workflows/node.js.yml; then
+            echo "outdated=true" >> $GITHUB_OUTPUT
+          fi
           
       - name: Create issue if versions are outdated
         if: steps.check-versions.outputs.outdated == 'true'

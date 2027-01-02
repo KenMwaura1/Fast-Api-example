@@ -1,9 +1,18 @@
 import { defineStore } from 'pinia';
 import Api from '../Api';
 
+function readStoredUser() {
+  try {
+    return JSON.parse(localStorage.getItem('user')) || null;
+  } catch {
+    localStorage.removeItem('user');
+    return null;
+  }
+}
+
 export const useAuthStore = defineStore('auth', {
   state: () => ({
-    user: JSON.parse(localStorage.getItem('user')) || null,
+    user: readStoredUser(),
     token: localStorage.getItem('token') || null,
     loading: false,
     error: null,

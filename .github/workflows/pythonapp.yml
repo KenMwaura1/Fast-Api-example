@@ -7,14 +7,12 @@ on:
     branches: [ "dev","main" ]
 
 jobs:
-
   build:
-  
     runs-on: ubuntu-latest
-    
     strategy:
       matrix:
         python-version: ["3.12","3.13", "3.14"]
+      fail-fast: false
 
     steps:
       - uses: actions/checkout@v7
@@ -22,21 +20,17 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: src/requirements.txt
       - name: Install dependencies
         run: |
-            cd src 
-            python -m pip install --upgrade pip
-            pip install -r requirements.txt
+          python -m pip install --upgrade pip
+          python -m pip install -r src/requirements.txt
+          python -m pip install pytest ruff
       - name: Lint with flake8
         run: |
-            pip install flake8
-            # stop the build if there are Python syntax errors or undefined names
-            flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
-            # exit-zero treats all errors as warnings. The GitHub editor is 127 chars wide
-            flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
-
+          python -m ruff check src
       - name: Test with pytest
         run: |
-          pip install pytest
-          export PYTHONPATH=$PYTHONPATH:$(pwd)/src
-          pytest src
+          export PYTHONPATH="$PWD/src"
+          python -m pytest src -v

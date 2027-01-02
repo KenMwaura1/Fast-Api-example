@@ -8,6 +8,7 @@ from sqlalchemy import (
     DateTime,
     JSON,
     ForeignKey,
+    Index,
 )
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.sql import func
@@ -54,6 +55,13 @@ notes = Table(
     Column("tags", JSON, default=[], nullable=False),
     Column("created_date", DateTime, default=func.now(), nullable=False, index=True),
     Column("owner_id", Integer, ForeignKey("users.id"), nullable=False),
+)
+
+Index(
+    "ix_notes_owner_deleted_created",
+    notes.c.owner_id,
+    notes.c.is_deleted,
+    notes.c.created_date,
 )
 
 # Async session maker

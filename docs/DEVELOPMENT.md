@@ -4,7 +4,7 @@ This guide covers setup, development workflow, and testing for the project.
 
 ## Prerequisites
 
-- Python 3.13+
+- Python 3.12+
 - PostgreSQL 14+
 - Node.js 22+
 - Docker & Docker Compose
@@ -17,8 +17,7 @@ This guide covers setup, development workflow, and testing for the project.
    source venv/bin/activate
    pip install -r src/requirements.txt
 
-   # Optional: install development tools (linters, test runners)
-   pip install -r src/dev-requirements.txt
+   pip install pytest ruff
    ```
 
 2. **Database Migrations**
@@ -34,6 +33,7 @@ This guide covers setup, development workflow, and testing for the project.
 
 3. **Environment Configuration**
    Copy `src/app/.env-example` to `src/.env` and adjust as needed.
+   For production, set `ENVIRONMENT=production`, use a unique `SECRET_KEY` with at least 32 characters, and configure `ALLOWED_ORIGINS` with deployed frontend origins, without localhost.
 
 4. **Run Development Server**
    ```bash
@@ -58,3 +58,17 @@ ruff check .
 # Format code
 ruff format .
 ```
+
+## Docker and CI
+
+Docker Compose starts PostgreSQL, the API, and the Vue development server. The API health check depends on database connectivity, and services restart unless stopped:
+
+```bash
+docker compose up -d --build --wait
+docker compose logs -f web
+docker compose down
+```
+
+GitHub Actions runs backend tests and Ruff checks across Python 3.12–3.14, builds the frontend with Node.js 22 and 24, health-checks the Compose stack, and builds the Vue app before deploying GitHub Pages. Frontend dependencies are installed from `vue-client/yarn.lock`.
+
+The latest Alembic migration adds `ix_notes_owner_deleted_created` to support owner-scoped note listing. Apply migrations with `cd src && alembic upgrade head`.

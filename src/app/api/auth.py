@@ -7,6 +7,7 @@ from app.api import crud, security
 from app.api.models import UserCreate, UserDB, Token, ErrorResponse
 from app.db import get_db
 from app.config import get_settings
+from sqlalchemy.exc import IntegrityError
 
 router = APIRouter()
 settings = get_settings()
@@ -31,10 +32,22 @@ async def register(payload: UserCreate, session: AsyncSession = Depends(get_db))
         raise HTTPException(status_code=400, detail="Email already registered")
 
     hashed_password = security.get_password_hash(payload.password)
-    await crud.create_user(session, payload, hashed_password)
+    try:
+        await crud.create_user(session, payload, hashed_password)
+    except IntegrityError as exc:
+        await session.rollback()
+        raise HTTPException(
+            status_code=400,
+            detail="Username or email already registered",
+        ) from exc
 
-    # Return user data (without password)
-    return await crud.get_user_by_username(session, payload.username)
+    user = await crud.get_user_by_username(session, payload.username)
+    if not user:
+        raise HTTPException(
+            status_code=500,
+            detail="User registration could not be completed",
+        )
+    return user
 
 
 @router.post("/token", response_model=Token)

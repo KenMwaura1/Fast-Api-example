@@ -31,7 +31,7 @@ Steps to reproduce:
 Expected: Note should be created successfully
 Actual: 500 Error returned
 
-Environment: Python 3.13, PostgreSQL 14, FastAPI 0.115.8
+Environment: Python 3.13, PostgreSQL 14, FastAPI 0.136.1
 ```
 
 ### Suggesting Enhancements
@@ -82,12 +82,9 @@ pytest src -v
 # Check coverage
 pytest src --cov=src/app
 
-# Lint code
-pylint src/app
-
-# Format code
-black src/app
-isort src/app
+# Lint and format code
+ruff check src
+ruff format --check src
 ```
 
 ### Submitting PR
@@ -362,7 +359,7 @@ When reviewing PRs, ensure:
 
 ### Required Tools
 
-- Python 3.13+
+- Python 3.12+
 - PostgreSQL 12+
 - Git
 
@@ -428,4 +425,4 @@ Thank you for contributing! 🎉
 
 ---
 
-**Last Updated:** January 2026
+**Last Updated:** January 2027

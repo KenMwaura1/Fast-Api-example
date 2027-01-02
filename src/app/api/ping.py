@@ -1,8 +1,11 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import text
 from app.db import get_db
+import logging
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -20,7 +23,10 @@ class PingResponse(BaseModel):
     tags=["health"],
     summary="Health check endpoint",
 )
-async def pong(session: AsyncSession = Depends(get_db)):
+async def pong(
+    response: Response,
+    session: AsyncSession = Depends(get_db),
+):
     """
     Health check endpoint to verify API and database connectivity.
 
@@ -31,9 +37,11 @@ async def pong(session: AsyncSession = Depends(get_db)):
         await session.execute(text("SELECT 1"))
         db_status = "connected"
     except Exception:
+        logger.exception("Database health check failed")
         db_status = "disconnected"
 
     if db_status == "disconnected":
+        response.status_code = 503
         return PingResponse(
             status="degraded",
             message="API is running but database connection is unavailable",

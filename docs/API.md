@@ -78,6 +78,8 @@ All responses are in JSON format.
 
 Public health check endpoint.
 
+Returns `200` with `status: "healthy"` when the database responds, or `503` with `status: "degraded"` when the API cannot reach the database.
+
 ---
 
 ### Notes
@@ -97,6 +99,8 @@ Retrieve current user's notes with filtering and pagination.
 - `completed`: Filter by status
 - `tag`: Filter by specific tag
 
+`limit` defaults to 10 and must be between 1 and 100; `skip` must be non-negative. Search terms are limited to 100 characters. Note titles and descriptions are each limited to 255 and 1000 characters respectively. Tags are limited to 20 entries, with each tag at most 50 characters.
+
 #### `GET /notes/{id}`
 
 Retrieve a specific note owned by the user.
@@ -108,3 +112,5 @@ Update a specific note owned by the user.
 #### `DELETE /notes/{id}`
 
 Soft delete a specific note owned by the user.
+
+Note update and delete queries enforce ownership in the database. Attempts to access another user's note return `404`.

@@ -1,20 +1,27 @@
 services:
   web:
     build: ./src
+    restart: unless-stopped
     volumes:
       - ./src/:/usr/src/app/
     ports:
       - "8002:8000"
     environment:
-      - DATABASE_URL=postgresql://hello_fastapi:hello_fastapi@db/hello_fastapi_dev
+      - DATABASE_URL=postgresql+asyncpg://hello_fastapi:hello_fastapi@db/hello_fastapi_dev
       - SECRET_KEY=your-secret-key-change-in-production
       - ALLOWED_ORIGINS=http://localhost:5173,http://localhost:8002
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail http://localhost:8000/ping || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   db:
     image: postgres:14-alpine
+    restart: unless-stopped
     volumes:
       - postgres_data:/var/lib/postgresql/data/
     environment:
@@ -29,6 +36,7 @@ services:
 
   vue-client:
     build: ./vue-client
+    restart: unless-stopped
     volumes:
       - ./vue-client/:/usr/src/app/
       - /usr/src/app/node_modules

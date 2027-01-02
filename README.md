@@ -1,6 +1,6 @@
 # FastAPI Example App
 
-![fastapi-0.135.3](https://img.shields.io/badge/fastapi-0.135.3-009688?logo=fastapi&logoColor=white) ![python-3.13](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white) [![CodeQL](https://github.com/KenMwaura1/Fast-Api-example/actions/workflows/codeql.yml/badge.svg)](https://github.com/KenMwaura1/Fast-Api-example/actions/workflows/codeql.yml) [![Docker Compose Actions Workflow](https://github.com/KenMwaura1/Fast-Api-example/actions/workflows/docker-image.yml/badge.svg)](https://github.com/KenMwaura1/Fast-Api-example/actions/workflows/docker-image.yml)
+![fastapi-0.136.1](https://img.shields.io/badge/fastapi-0.136.1-009688?logo=fastapi&logoColor=white) ![python-3.14](https://img.shields.io/badge/python-3.14-3776AB?logo=python&logoColor=white) [![CodeQL](https://github.com/KenMwaura1/Fast-Api-example/actions/workflows/codeql.yml/badge.svg)](https://github.com/KenMwaura1/Fast-Api-example/actions/workflows/codeql.yml) [![Docker Compose Actions Workflow](https://github.com/KenMwaura1/Fast-Api-example/actions/workflows/docker-image.yml/badge.svg)](https://github.com/KenMwaura1/Fast-Api-example/actions/workflows/docker-image.yml)
 
 [!["Buy Me A Coffee"](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://www.buymeacoffee.com/kenmwaura1)
 [![Twitter](https://badgen.net/badge/icon/twitter?icon=twitter&label=Follow&on)](https://twitter.com/Ken_Mwaura1)
@@ -9,7 +9,7 @@ A production-ready asynchronous REST API built with [FastAPI](https://fastapi.ti
 
 ## ✨ Features
 
-- 🚀 **Asynchronous API** - Built with FastAPI 0.135.3 and async/await patterns
+- 🚀 **Asynchronous API** - Built with FastAPI 0.136.1 and async/await patterns
 - 🔐 **Secure Authentication** - JWT-based OAuth2 Password Grant flow
 - 🐘 **PostgreSQL Database** - Native SQLAlchemy 2.0 Async with asyncpg
 - 📦 **Database Migrations** - Managed by Alembic
@@ -65,9 +65,9 @@ The fastest way to get started is using Docker Compose:
 
 ### Prerequisites
 
-- Python 3.13+
+- Python 3.12+
 - PostgreSQL 14+
-- Node.js 18+
+- Node.js 22+
 
 ### Setup Instructions
 
@@ -83,8 +83,7 @@ The fastest way to get started is using Docker Compose:
    ```bash
    python3 -m venv venv
    source venv/bin/activate
-   cd src
-   pip install -r requirements.txt
+   pip install -r src/requirements.txt
    ```
 
 ### Build Docker image (manual)
@@ -132,13 +131,14 @@ A modern Vue 3 frontend built with Vite and Pinia is included.
 
    ```bash
    cd vue-client
-   npm install
+   corepack enable
+   corepack yarn install --frozen-lockfile
    ```
 
 2. **Start development server**
 
    ```bash
-   npm run dev
+   corepack yarn dev
    ```
 
 3. **Access the frontend** at <http://localhost:5173>
@@ -170,7 +170,20 @@ The project includes a comprehensive test suite using pytest with mocked databas
 # From the project root
 export PYTHONPATH=$PYTHONPATH:$(pwd)/src
 pytest src -v
+ruff check src
 ```
+
+The GitHub Actions workflows run the backend test/lint matrix, build the Vue frontend, validate the Docker Compose stack, and build the frontend for GitHub Pages.
+
+## ⚙️ Configuration and deployment notes
+
+- Copy `src/app/.env-example` to `src/.env` for local backend settings.
+- Set a unique `SECRET_KEY` of at least 32 characters and non-localhost `ALLOWED_ORIGINS` when `ENVIRONMENT=production`.
+- `GET /ping` returns `503` when the database is unavailable.
+- Apply schema changes with `cd src && alembic upgrade head`; the latest migration adds an index for owner-scoped note listing and lifecycle filters.
+- Authenticated note update and delete operations are constrained by owner in the database query.
+
+See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for setup and [docs/API.md](docs/API.md) for endpoint details.
 
 ## 🛠️ Project Structure
 

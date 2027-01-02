@@ -126,11 +126,22 @@ async def get_notes(
     return [dict(row) for row in result.mappings().all()]
 
 
-async def put(session: AsyncSession, id: int, payload: NoteSchema) -> Optional[int]:
+async def put(
+    session: AsyncSession,
+    id: int,
+    owner_id: int,
+    payload: NoteSchema,
+) -> Optional[int]:
     """Update a note and return its ID if successful"""
     query = (
         update(notes)
-        .where(and_(notes.c.id == id, notes.c.is_deleted.is_(False)))
+        .where(
+            and_(
+                notes.c.id == id,
+                notes.c.owner_id == owner_id,
+                notes.c.is_deleted.is_(False),
+            )
+        )
         .values(
             title=payload.title,
             description=payload.description,
@@ -144,9 +155,19 @@ async def put(session: AsyncSession, id: int, payload: NoteSchema) -> Optional[i
     return result.scalar()
 
 
-async def delete_note(session: AsyncSession, id: int) -> int:
+async def delete_note(session: AsyncSession, id: int, owner_id: int) -> int:
     """Soft delete a note and return the number of rows affected"""
-    query = update(notes).where(and_(notes.c.id == id, notes.c.is_deleted.is_(False))).values(is_deleted=True)
+    query = (
+        update(notes)
+        .where(
+            and_(
+                notes.c.id == id,
+                notes.c.owner_id == owner_id,
+                notes.c.is_deleted.is_(False),
+            )
+        )
+        .values(is_deleted=True)
+    )
     result = await session.execute(query)
     await session.commit()
     return result.rowcount
